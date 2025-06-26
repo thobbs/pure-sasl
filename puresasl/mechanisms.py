@@ -513,21 +513,18 @@ class GSSAPIMechanism(Mechanism):
             ret = kerberos.authGSSClientStep(self.context, challenge)
             if ret == kerberos.AUTH_GSS_COMPLETE:
                 username =  kerberos.authGSSClientUserName(self.context)
+
                 if platform.system() == 'Windows':
-                    if isinstance(username, bytes):
-                        username_str = username.decode('utf-8')
-                    else:
-                        username_str = username
                     # extract the part after the backslash
                     # e.g. DOMAIN\user -> user
-                    if username_str and "\\" in username_str:
-                        user_part = username_str.split("\\", 1)[1]
+                    if isinstance(username, str) and '\\' in username:
+                        self.user = username.split('\\', 1)[1]
                     else:
-                        user_part = username_str
-                    self.user = user_part.encode('utf-8')
+                        self.user = username
                 else:
                     # For non-Windows systems, use the username directly
                     self.user = username
+
                 return b''
             else:
                 response = kerberos.authGSSClientResponse(self.context)
