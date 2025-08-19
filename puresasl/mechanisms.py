@@ -543,11 +543,20 @@ class GSSAPIMechanism(Mechanism):
         the rest of the buffer: the authorization user name in UTF-8 -
             not null terminated.
         """
-        auth_id = self.sasl.authorization_id or self.user
-        l = len(auth_id)
+        # Per SASL RFC section 3.4.1, the empty string is a valid authz ID.
+        # https://datatracker.ietf.org/doc/html/rfc4422#section-3.4.1
+        # This allows SASL AUTH to succeed using the AUTHN_ID, without any
+        # comparisions with the AUTHZ_ID.
+        if self.sasl.authorization_id is not None:
+            authz_id = self.sasl.authorization_id
+        elif self.sasl.allow_empty_authorization_id:
+            authz_id = ''
+        else:
+            authz_id = self.user
+        l = len(authz_id)
         fmt = '!I' + str(l) + 's'
         word = QOP.flag_from_name(self.qop) << 24 | self.max_buffer
-        out = struct.pack(fmt, word, _b(auth_id),)
+        out = struct.pack(fmt, word, _b(authz_id),)
 
         encoded = base64.b64encode(out).decode('ascii')
 

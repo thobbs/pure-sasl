@@ -72,7 +72,7 @@ class SASLClient(object):
 
     def __init__(self, host, service=None, mechanism=None, authorization_id=None,
                  callback=None, qops=QOP.all, mutual_auth=False, max_buffer=65536,
-                 **mechanism_props):
+                 allow_empty_authorization_id = False, **mechanism_props):
         """
         `host` is the name of the SASL server, typically an FQDN, and `service` is
         usually the name of the protocol, such as `imap` or `http`.
@@ -101,6 +101,11 @@ class SASLClient(object):
         is also set during negotiation by the server, the min of these two
         values will be used.
 
+        The flag `allow_empty_authorization_id` can be set to True if the caller
+        intends to pass an empty string in SASL AUTHZ_ID, in which case the AUTHZ_ID
+        won't be compared against an authenticated identity (AUTHN_ID) during SASL auth.
+        see https://datatracker.ietf.org/doc/html/rfc4422#section-3.4.1
+
         Any other mechanism-specific properties may be set with
         `**mechanism_props` and will automatically be passed in to the
         mechanism's constructor.  If any properties are required by the
@@ -118,6 +123,7 @@ class SASLClient(object):
         self.qops = set(qops)
         self.mutual_auth = mutual_auth
         self.max_buffer = max_buffer
+        self.allow_empty_authorization_id = allow_empty_authorization_id
 
         self._mech_props = mechanism_props
         if self.mechanism is not None:
