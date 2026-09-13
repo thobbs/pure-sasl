@@ -9,6 +9,7 @@ def _require_mech(f):
     """
     A utility decorator that ensures a mechanism has been chosen.
     """
+
     @wraps(f)
     def wrapped(self, *args, **kwargs):
         if not self._chosen_mech:
@@ -70,9 +71,18 @@ class SASLClient(object):
         >>> conn.send_data(sasl.wrap(response))
     """
 
-    def __init__(self, host, service=None, mechanism=None, authorization_id=None,
-                 callback=None, qops=QOP.all, mutual_auth=False, max_buffer=65536,
-                 **mechanism_props):
+    def __init__(
+        self,
+        host,
+        service=None,
+        mechanism=None,
+        authorization_id=None,
+        callback=None,
+        qops=QOP.all,
+        mutual_auth=False,
+        max_buffer=65536,
+        **mechanism_props,
+    ):
         """
         `host` is the name of the SASL server, typically an FQDN, and `service` is
         usually the name of the protocol, such as `imap` or `http`.
@@ -126,8 +136,9 @@ class SASLClient(object):
             except KeyError:
                 gssapi = mech_mod.GSSAPIMechanism.name
                 if mechanism == gssapi and not mech_mod.have_kerberos:
-                    raise SASLError('kerberos module not installed, {0} '
-                                    'unavailable'.format(gssapi))
+                    raise SASLError(
+                        'kerberos module not installed, {0} unavailable'.format(gssapi)
+                    )
                 else:
                     raise SASLError('Unknown mechanism {0}'.format(mechanism))
             self._chosen_mech = mech_class(self, **self._mech_props)
@@ -189,9 +200,14 @@ class SASLClient(object):
     def qop(self):
         return self._chosen_mech.qop
 
-    def choose_mechanism(self, mechanism_choices, allow_anonymous=True,
-                         allow_plaintext=True, allow_active=True,
-                         allow_dictionary=True):
+    def choose_mechanism(
+        self,
+        mechanism_choices,
+        allow_anonymous=True,
+        allow_plaintext=True,
+        allow_active=True,
+        allow_dictionary=True,
+    ):
         """
         Choose a mechanism from a list of mechanisms based on security
         scores for mechanisms and required properties of the mechanism.
@@ -212,12 +228,16 @@ class SASLClient(object):
         """
         gssapi = mech_mod.GSSAPIMechanism.name
         if gssapi in mechanism_choices and not mech_mod.have_kerberos:
-            warn('kerberos module not installed, {0} will be ignored'.format(
-                 gssapi), SASLWarning)
+            warn(
+                'kerberos module not installed, {0} will be ignored'.format(gssapi),
+                SASLWarning,
+            )
 
-        candidates = [mech_mod.mechanisms[choice]
-                      for choice in mechanism_choices
-                      if choice in mech_mod.mechanisms]
+        candidates = [
+            mech_mod.mechanisms[choice]
+            for choice in mechanism_choices
+            if choice in mech_mod.mechanisms
+        ]
 
         if not allow_anonymous:
             candidates = [m for m in candidates if not m.allows_anonymous]
@@ -229,8 +249,9 @@ class SASLClient(object):
             candidates = [m for m in candidates if m.dictionary_safe]
 
         if not candidates:
-            raise SASLError("None of the mechanisms listed meet all "
-                            "required properties")
+            raise SASLError(
+                "None of the mechanisms listed meet all required properties"
+            )
 
         # Pick the best mechanism based on its security score
         mech_class = max(candidates, key=lambda mech: mech.score)
