@@ -1,8 +1,8 @@
 pure-sasl
 =========
 
-.. image:: https://travis-ci.org/thobbs/pure-sasl.png?branch=master
-   :target: https://travis-ci.org/thobbs/pure-sasl
+.. image:: https://github.com/thobbs/pure-sasl/actions/workflows/ci.yml/badge.svg
+   :target: https://github.com/thobbs/pure-sasl/actions/workflows/ci.yml
 
 pure-sasl is a pure python client-side SASL implementation.
 
