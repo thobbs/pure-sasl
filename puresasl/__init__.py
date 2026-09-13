@@ -29,7 +29,7 @@ class SASLWarning(Warning):
     pass
 
 
-class QOP(object):
+class QOP:
     AUTH = b'auth'
     AUTH_INT = b'auth-int'
     AUTH_CONF = b'auth-conf'

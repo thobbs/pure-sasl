@@ -1,12 +1,11 @@
 import base64
 import hashlib
 import hmac
+import platform
 import random
 import struct
-import sys
-import platform
 
-from puresasl import SASLError, SASLProtocolException, QOP
+from puresasl import QOP, SASLError, SASLProtocolException
 
 try:
     import kerberos
@@ -27,11 +26,19 @@ if platform.system() == 'Windows':
         have_kerberos = False
 
 
-def _b(s):
-    return s.encode("utf-8") if isinstance(s, str) else s
+def to_bytes(s):
+    """Convert str (or object) to UTF-8 encoded bytes, or return bytes as-is."""
+    if isinstance(s, bytes):
+        return s
+    if isinstance(s, str):
+        return s.encode("utf-8")
+    return str(s).encode("utf-8")
 
 
-class Mechanism(object):
+_b = to_bytes
+
+
+class Mechanism:
     """
     The base class for all mechanisms.
     """
@@ -238,39 +245,15 @@ class CramMD5Mechanism(PlainMechanism):
         self.password = None
 
 
-# functions used in DigestMD5 which were originally defined in the now-removed
-# util module
-
-
-def to_bytes(text):
-    """
-    Convert Unicode text to UTF-8 encoded bytes.
-
-    Since Python 2.6+ and Python 3+ have similar but incompatible
-    signatures, this function unifies the two to keep code sane.
-
-    :param text: Text to convert to bytes
-    :rtype: bytes
-    """
-    if isinstance(text, bytes):
-        # We already have bytes, so do nothing
-        return text
-    if isinstance(text, list):
-        # Convert a list of integers to bytes
-        return bytes(text)
-    else:
-        # Convert UTF-8 text to bytes
-        return bytes(str(text), encoding='utf-8')
-
-
 def quote(text):
     """
-    Enclose in quotes and escape internal slashes and double quotes.
+    Enclose in quotes and escape internal backslashes and double quotes.
 
-    :param text: A Unicode or byte string.
+    :param text: str or bytes
+    :rtype: bytes
     """
-    text = to_bytes(text)
-    return b'"' + text.replace(b'\\', b'\\\\').replace(b'"', b'\\"') + b'"'
+    raw = to_bytes(text)
+    return b'"' + raw.replace(b'\\', b'\\\\').replace(b'"', b'\\"') + b'"'
 
 
 class DigestMD5Mechanism(Mechanism):
@@ -317,13 +300,13 @@ class DigestMD5Mechanism(Mechanism):
         if getattr(self, 'realm', None) is not None:
             resp['realm'] = quote(self.realm)
 
-        resp['username'] = quote(to_bytes(self.username))
+        resp['username'] = quote(self.username)
         resp['nonce'] = quote(self.nonce)
         if self.nc == 0:
-            self.cnonce = to_bytes('%s' % random.random())[2:]
+            self.cnonce = f'{random.random()}'[2:].encode('ascii')
         resp['cnonce'] = quote(self.cnonce)
         self.nc += 1
-        resp['nc'] = to_bytes('%08x' % self.nc)
+        resp['nc'] = f'{self.nc:08x}'.encode('ascii')
 
         self._digest_uri = to_bytes(self.sasl.service) + b'/' + to_bytes(self.sasl.host)
         resp['digest-uri'] = quote(self._digest_uri)
@@ -333,7 +316,7 @@ class DigestMD5Mechanism(Mechanism):
             a2 += b':00000000000000000000000000000000'
             resp['maxbuf'] = b'16777215'  # 2**24-1
         resp['response'] = self.gen_hash(a2)
-        return b','.join([to_bytes(k) + b'=' + to_bytes(v) for k, v in resp.items()])
+        return b','.join([k.encode('ascii') + b'=' + v for k, v in resp.items()])
 
     @staticmethod
     def parse_challenge(challenge):
@@ -352,8 +335,7 @@ class DigestMD5Mechanism(Mechanism):
         new = False
         escaped = False
         for c in challenge:
-            if sys.version_info[0] == 3:
-                c = to_bytes([c])
+            c = bytes([c])
             if in_var:
                 if c.isspace():
                     continue
@@ -408,14 +390,14 @@ class DigestMD5Mechanism(Mechanism):
         a1.update(a1h)
         response = hashlib.md5()
         self._a1 = a1.digest()
-        rv = to_bytes(a1.hexdigest().lower())
+        rv = a1.hexdigest().encode('ascii')
         rv += b':' + self.nonce
-        rv += b':' + to_bytes('%08x' % self.nc)
+        rv += b':' + f'{self.nc:08x}'.encode('ascii')
         rv += b':' + self.cnonce
         rv += b':' + self.qop
-        rv += b':' + to_bytes(hashlib.md5(a2).hexdigest().lower())
+        rv += b':' + hashlib.md5(a2).hexdigest().encode('ascii')
         response.update(rv)
-        return to_bytes(response.hexdigest().lower())
+        return response.hexdigest().encode('ascii')
 
     def authenticate_server(self, cmp_hash):
         a2 = b':' + self._digest_uri
@@ -592,8 +574,8 @@ class GSSAPIMechanism(Mechanism):
 
 
 #: Global registry mapping mechanism names to implementation classes.
-mechanisms = dict(
-    (m.name, m)
+mechanisms = {
+    m.name: m
     for m in (
         AnonymousMechanism,
         PlainMechanism,
@@ -601,7 +583,7 @@ mechanisms = dict(
         CramMD5Mechanism,
         DigestMD5Mechanism,
     )
-)
+}
 
 if have_kerberos:
     mechanisms[GSSAPIMechanism.name] = GSSAPIMechanism

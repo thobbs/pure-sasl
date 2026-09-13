@@ -19,7 +19,7 @@ def _require_mech(f):
     return wrapped
 
 
-class SASLClient(object):
+class SASLClient:
     """
     A SASL client for one negotiation with a SASL server.
 
