@@ -1,0 +1,99 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pure-sasl"
+dynamic = ["version"]
+description = "Pure Python client SASL implementation"
+readme = "README.rst"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+authors = [
+    { name = "Tyler Hobbs", email = "tylerlhobbs@gmail.com" },
+]
+maintainers = [
+    { name = "Alex Shafer", email = "ashafer01@gmail.com" },
+]
+keywords = ["sasl"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://github.com/thobbs/pure-sasl"
+Repository = "https://github.com/thobbs/pure-sasl"
+
+[project.optional-dependencies]
+gssapi = [
+    "winkerberos>=0.7.0; platform_system == 'Windows'",
+    "kerberos>=1.3.0; platform_system != 'Windows'",
+]
+
+[dependency-groups]
+test = [
+    "pytest>=7.0",
+    "pytest-cov",
+    "kerberos>=1.3.0; platform_system != 'Windows'",
+    "winkerberos>=0.7.0; platform_system == 'Windows'",
+]
+lint = [
+    "ruff",
+]
+dev = [
+    { include-group = "test" },
+    { include-group = "lint" },
+    "tox",
+    "tox-uv",
+]
+
+[tool.hatch.version]
+path = "puresasl/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["puresasl"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/puresasl",
+    "/tests",
+    "/CHANGES.rst",
+    "/LICENSE",
+    "/README.rst",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["puresasl"]
+branch = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py38"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+]
+ignore = [
+    "E501",
+]
+
+[tool.ruff.format]
+quote-style = "preserve"
