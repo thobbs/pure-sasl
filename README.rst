@@ -10,7 +10,7 @@ At the moment, it supports the following mechanisms: ANONYMOUS, PLAIN, EXTERNAL,
 CRAM-MD5, DIGEST-MD5, and GSSAPI. Support for other mechanisms may be added in the
 future. Only GSSAPI supports a QOP higher than auth. Always use TLS!
 
-Both Python 2 and Python 3 are supported.
+Python 3.8+ is supported.
 
 Example Usage
 -------------

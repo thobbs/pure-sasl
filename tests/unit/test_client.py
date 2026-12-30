@@ -1,15 +1,16 @@
-try:
-    import unittest2 as unittest
-except ImportError:
-    import unittest  # noqa
+import unittest
 
 from puresasl import SASLError
 from puresasl.client import SASLClient
-from puresasl.mechanisms import AnonymousMechanism, PlainMechanism, mechanisms, DigestMD5Mechanism
+from puresasl.mechanisms import (
+    AnonymousMechanism,
+    PlainMechanism,
+    mechanisms,
+    DigestMD5Mechanism,
+)
 
 
 class SASLClientTest(unittest.TestCase):
-
     def test_init(self):
         # defaults
         SASLClient('localhost')
@@ -23,7 +24,9 @@ class SASLClientTest(unittest.TestCase):
         self.assertRaises(SASLError, SASLClient, 'localhost', mechanism='WRONG')
 
     def test_chosen_mechanism(self):
-        client = SASLClient('localhost', mechanism=PlainMechanism.name, username='user', password='pass')
+        client = SASLClient(
+            'localhost', mechanism=PlainMechanism.name, username='user', password='pass'
+        )
         self.assertTrue(client.process())
         self.assertTrue(client.complete)
         msg = 'msg'
@@ -53,19 +56,27 @@ class SASLClientTest(unittest.TestCase):
         anon_names = set(m.name for m in choices if m.allows_anonymous)
         client.choose_mechanism(anon_names)
         self.assertIn(client.mechanism, anon_names)
-        self.assertRaises(SASLError, client.choose_mechanism, anon_names, allow_anonymous=False)
+        self.assertRaises(
+            SASLError, client.choose_mechanism, anon_names, allow_anonymous=False
+        )
 
         plain_names = set(m.name for m in choices if m.uses_plaintext)
         client.choose_mechanism(plain_names)
         self.assertIn(client.mechanism, plain_names)
-        self.assertRaises(SASLError, client.choose_mechanism, plain_names, allow_plaintext=False)
+        self.assertRaises(
+            SASLError, client.choose_mechanism, plain_names, allow_plaintext=False
+        )
 
         not_active_names = set(m.name for m in choices if not m.active_safe)
         client.choose_mechanism(not_active_names)
         self.assertIn(client.mechanism, not_active_names)
-        self.assertRaises(SASLError, client.choose_mechanism, not_active_names, allow_active=False)
+        self.assertRaises(
+            SASLError, client.choose_mechanism, not_active_names, allow_active=False
+        )
 
         not_dict_names = set(m.name for m in choices if not m.dictionary_safe)
         client.choose_mechanism(not_dict_names)
         self.assertIn(client.mechanism, not_dict_names)
-        self.assertRaises(SASLError, client.choose_mechanism, not_dict_names, allow_dictionary=False)
+        self.assertRaises(
+            SASLError, client.choose_mechanism, not_dict_names, allow_dictionary=False
+        )
