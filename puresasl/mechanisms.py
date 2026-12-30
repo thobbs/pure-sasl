@@ -24,13 +24,8 @@ if platform.system() == 'Windows':
     except ImportError:
         have_kerberos = False
 
-PY3 = sys.version_info[0] == 3
-if PY3:
-    def _b(s):
-        return s.encode("utf-8")
-else:
-    def _b(s):
-        return s
+def _b(s):
+    return s.encode("utf-8") if isinstance(s, str) else s
 
 
 class Mechanism(object):
@@ -238,23 +233,18 @@ def to_bytes(text):
     Since Python 2.6+ and Python 3+ have similar but incompatible
     signatures, this function unifies the two to keep code sane.
 
-    :param text: Unicode text to convert to bytes
-    :rtype: bytes (Python3), str (Python2.6+)
+    :param text: Text to convert to bytes
+    :rtype: bytes
     """
-    if sys.version_info < (3, 0):
-        import __builtin__
-        return __builtin__.bytes(text)
+    if isinstance(text, bytes):
+        # We already have bytes, so do nothing
+        return text
+    if isinstance(text, list):
+        # Convert a list of integers to bytes
+        return bytes(text)
     else:
-        import builtins
-        if isinstance(text, builtins.bytes):
-            # We already have bytes, so do nothing
-            return text
-        if isinstance(text, list):
-            # Convert a list of integers to bytes
-            return builtins.bytes(text)
-        else:
-            # Convert UTF-8 text to bytes
-            return builtins.bytes(str(text), encoding='utf-8')
+        # Convert UTF-8 text to bytes
+        return bytes(str(text), encoding='utf-8')
 
 
 def quote(text):
@@ -544,8 +534,8 @@ class GSSAPIMechanism(Mechanism):
             not null terminated.
         """
         auth_id = self.sasl.authorization_id or self.user
-        l = len(auth_id)
-        fmt = '!I' + str(l) + 's'
+        auth_len = len(auth_id)
+        fmt = '!I' + str(auth_len) + 's'
         word = QOP.flag_from_name(self.qop) << 24 | self.max_buffer
         out = struct.pack(fmt, word, _b(auth_id),)
 
