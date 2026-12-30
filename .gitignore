@@ -5,3 +5,12 @@ build/
 dist/
 pure_sasl.egg-info/
 .idea
+
+# Modern tooling and caches
+.tox/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.venv/
