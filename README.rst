@@ -1,8 +1,8 @@
 pure-sasl
 =========
 
-.. image:: https://travis-ci.org/thobbs/pure-sasl.png?branch=master
-   :target: https://travis-ci.org/thobbs/pure-sasl
+.. image:: https://github.com/thobbs/pure-sasl/actions/workflows/ci.yml/badge.svg
+   :target: https://github.com/thobbs/pure-sasl/actions/workflows/ci.yml
 
 pure-sasl is a pure python client-side SASL implementation.
 
@@ -10,7 +10,7 @@ At the moment, it supports the following mechanisms: ANONYMOUS, PLAIN, EXTERNAL,
 CRAM-MD5, DIGEST-MD5, and GSSAPI. Support for other mechanisms may be added in the
 future. Only GSSAPI supports a QOP higher than auth. Always use TLS!
 
-Both Python 2 and Python 3 are supported.
+Python 3.8+ is supported.
 
 Example Usage
 -------------
